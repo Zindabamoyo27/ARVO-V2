@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#9333ea">
+    <meta name="description" content="Leave augmented reality notes in the real world">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="AR Notes">
+    
+    <title>AR Notes - Leave Notes in the Real World</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- AR.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aframe/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+    <!-- Install Prompt -->
+    <div id="installPrompt" class="install-prompt hidden">
+        <div class="install-content">
+            <h3>Install AR Notes</h3>
+            <p>Add to home screen for the best experience</p>
+            <div class="install-buttons">
+                <button id="installBtn" class="btn btn-primary">Install</button>
+                <button id="dismissBtn" class="btn btn-secondary">Not Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div id="app" class="app-container">
+        
+        <!-- Home View -->
+        <div id="homeView" class="view active">
+            <header class="header">
+                <h1>AR Notes</h1>
+                <p>Leave messages in the real world</p>
+                <div id="locationStatus" class="location-status hidden">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span>Location acquired</span>
+                </div>
+            </header>
+
+            <div class="content">
+                <section class="section">
+                    <h2 class="section-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        Nearby Notes (<span id="nearbyCount">0</span>)
+                    </h2>
+                    <div id="nearbyNotes" class="notes-list"></div>
+                </section>
+
+                <section class="section">
+                    <h2 class="section-title">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                        My Notes (<span id="myNotesCount">0</span>)
+                    </h2>
+                    <div id="myNotes" class="notes-list"></div>
+                </section>
+            </div>
+
+            <div class="action-buttons">
+                <button id="viewArBtn" class="btn btn-primary btn-large">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                    View AR Notes
+                </button>
+                <button id="createNoteBtn" class="btn btn-accent btn-large">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Create Note
+                </button>
+            </div>
+        </div>
+
+        <!-- Create Note View -->
+        <div id="createView" class="view">
+            <header class="header">
+                <button id="backFromCreate" class="btn-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                </button>
+                <h1>Create Note</h1>
+            </header>
+
+            <div class="content">
+                <div class="form-group">
+                    <label for="noteText">Your Message</label>
+                    <textarea id="noteText" rows="6" placeholder="Leave a message at this location..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="privateNote">
+                        <span>Private Note (only you can see it)</span>
+                    </label>
+                </div>
+
+                <div id="createLocationInfo" class="location-info"></div>
+
+                <button id="saveNoteBtn" class="btn btn-primary btn-large" disabled>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                        <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                        <polyline points="7 3 7 8 15 8"></polyline>
+                    </svg>
+                    Save Note
+                </button>
+            </div>
+        </div>
+
+        <!-- AR View -->
+        <div id="arView" class="view ar-view">
+            <div id="arScene" class="ar-scene">
+                <video id="videoElement" autoplay playsinline></video>
+                <canvas id="arCanvas"></canvas>
+                <div id="arOverlay" class="ar-overlay"></div>
+            </div>
+
+            <div class="ar-controls">
+                <button id="closeArBtn" class="btn btn-secondary">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    Close AR
+                </button>
+                <div id="arInfo" class="ar-info">Point camera to discover notes</div>
+            </div>
+        </div>
+
+        <!-- Note Detail Modal -->
+        <div id="noteModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Note Details</h3>
+                    <button id="closeModal" class="btn-icon">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalContent"></div>
+                </div>
+                <div class="modal-footer">
+                    <button id="deleteNoteBtn" class="btn btn-danger hidden">Delete</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
